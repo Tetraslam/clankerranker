@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
 
 export function SubmitForm() {
@@ -32,12 +32,12 @@ export function SubmitForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      toast.error("Name is required");
+      toast.error("What are we indexing?");
       return;
     }
     const finalCategory = category === "__custom" ? customCategory : category;
     if (!finalCategory.trim()) {
-      toast.error("Category is required");
+      toast.error("Everything needs a category. Even categories.");
       return;
     }
 
@@ -49,14 +49,16 @@ export function SubmitForm() {
         description: description.trim() || undefined,
         sessionId,
       });
-      toast.success(`"${name}" submitted to the index`);
+      toast.success(`"${name}" has been submitted to the index.`, {
+        description: "Starting ELO: 1500. Its fate is now in the hands of the tribunal.",
+      });
       setName("");
       setCategory("");
       setCustomCategory("");
       setDescription("");
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Failed to submit"
+        err instanceof Error ? err.message : "The index rejected your submission."
       );
     } finally {
       setSubmitting(false);
@@ -65,30 +67,39 @@ export function SubmitForm() {
 
   return (
     <Card className="max-w-lg mx-auto">
-      <CardHeader>
-        <h2 className="text-xl font-semibold">Submit to the Index</h2>
-        <p className="text-sm text-muted-foreground">
-          Add anything to be rated on the clanker scale. Cities. Restaurants.
-          Movies. Concepts. People. Philosophies. Fonts.
-        </p>
-      </CardHeader>
-      <CardContent>
+      <CardContent className="p-6 space-y-6">
+        <div className="space-y-1">
+          <h2 className="text-xl font-semibold tracking-tight">
+            Submit to the Index
+          </h2>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            Anything can be rated. Cities. Restaurants. Fonts. Philosophies.
+            Corporate retreats. The concept of &ldquo;synergy.&rdquo; If it
+            exists, it has a clanker quotient waiting to be discovered.
+          </p>
+        </div>
+
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="name">Name</Label>
+          <div className="space-y-1.5">
+            <Label htmlFor="name" className="font-mono text-[10px] tracking-wider uppercase text-muted-foreground">
+              Subject
+            </Label>
             <Input
               id="name"
-              placeholder="e.g. WeWork, Crossfit, The Polar Express"
+              placeholder="e.g. WeWork, Crossfit, The Polar Express, Helvetica"
               value={name}
               onChange={(e) => setName(e.target.value)}
+              className="font-medium"
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="category">Category</Label>
+          <div className="space-y-1.5">
+            <Label htmlFor="category" className="font-mono text-[10px] tracking-wider uppercase text-muted-foreground">
+              Category
+            </Label>
             <Select value={category} onValueChange={(v) => setCategory(v ?? "")}>
               <SelectTrigger>
-                <SelectValue placeholder="Select a category" />
+                <SelectValue placeholder="Classification" />
               </SelectTrigger>
               <SelectContent>
                 {categories?.map((cat) => (
@@ -104,27 +115,37 @@ export function SubmitForm() {
                 placeholder="New category name"
                 value={customCategory}
                 onChange={(e) => setCustomCategory(e.target.value)}
+                className="mt-1.5"
               />
             )}
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="description">
-              One-line description{" "}
-              <span className="text-muted-foreground">(optional)</span>
+          <div className="space-y-1.5">
+            <Label htmlFor="description" className="font-mono text-[10px] tracking-wider uppercase text-muted-foreground">
+              One-liner{" "}
+              <span className="text-muted-foreground/50 normal-case tracking-normal">(optional but encouraged)</span>
             </Label>
             <Textarea
               id="description"
-              placeholder="A devastating one-liner about why this thing has (or lacks) clanker energy"
+              placeholder="A devastating one-line summary. Think definition, not defense."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={2}
+              className="text-sm"
             />
           </div>
 
-          <Button type="submit" className="w-full" disabled={submitting}>
-            {submitting ? "Submitting..." : "Submit to the Index"}
+          <Button
+            type="submit"
+            className="w-full font-mono text-xs tracking-wide"
+            disabled={submitting}
+          >
+            {submitting ? "INDEXING..." : "SUBMIT TO THE INDEX"}
           </Button>
+
+          <p className="text-[10px] text-muted-foreground/50 text-center">
+            All entries start at ELO 1500. The tribunal decides the rest.
+          </p>
         </form>
       </CardContent>
     </Card>

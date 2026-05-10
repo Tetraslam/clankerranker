@@ -4,7 +4,6 @@ import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { EntryCard } from "./entry-card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -19,61 +18,100 @@ export function Leaderboard() {
 
   return (
     <div className="space-y-6">
-      {/* Category filter pills */}
-      <div className="flex flex-wrap gap-2">
-        <button
+      {/* Category filter */}
+      <div className="flex flex-wrap gap-1.5">
+        <FilterPill
+          active={selectedCategory === undefined}
           onClick={() => setSelectedCategory(undefined)}
-          className={cn(
-            "inline-flex items-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-            selectedCategory === undefined
-              ? "bg-primary text-primary-foreground"
-              : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
-          )}
+          count={entries?.length}
         >
-          All
-        </button>
+          ALL
+        </FilterPill>
         {categories?.map((cat) => (
-          <button
+          <FilterPill
             key={cat._id}
+            active={selectedCategory === cat.name}
             onClick={() => setSelectedCategory(cat.name)}
-            className={cn(
-              "inline-flex items-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-              selectedCategory === cat.name
-                ? "bg-primary text-primary-foreground"
-                : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
-            )}
+            count={cat.entryCount}
           >
-            {cat.name}
-            <Badge variant="secondary" className="ml-1.5 text-xs px-1.5">
-              {cat.entryCount}
-            </Badge>
-          </button>
+            {cat.name.toUpperCase()}
+          </FilterPill>
         ))}
       </div>
 
-      {/* Entries list */}
+      {/* Column headers */}
+      <div className="flex items-center gap-4 px-4 py-2 border-b border-border/30">
+        <span className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/50 w-6">
+          #
+        </span>
+        <span className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/50 flex-1">
+          Entry
+        </span>
+        <span className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/50 w-16 text-right">
+          Category
+        </span>
+        <span className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/50 w-20 text-right">
+          Rating
+        </span>
+      </div>
+
+      {/* Entries */}
       {entries === undefined ? (
-        <div className="space-y-3">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <Skeleton key={i} className="h-20 w-full" />
+        <div className="space-y-1">
+          {Array.from({ length: 10 }).map((_, i) => (
+            <Skeleton key={i} className="h-14 w-full" />
           ))}
         </div>
       ) : entries.length === 0 ? (
-        <p className="text-muted-foreground text-center py-8">
-          No entries yet.
-        </p>
+        <div className="text-center py-12">
+          <p className="font-mono text-sm text-muted-foreground">
+            NO ENTRIES FOUND
+          </p>
+          <p className="text-xs text-muted-foreground/60 mt-1">
+            The index is empty in this category.
+          </p>
+        </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-1">
           {entries.map((entry, i) => (
             <EntryCard
               key={entry._id}
               entry={entry}
               rank={i + 1}
-              showArguments
+              showArguments={i < 5}
             />
           ))}
         </div>
       )}
     </div>
+  );
+}
+
+function FilterPill({
+  active,
+  onClick,
+  count,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  count?: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={cn(
+        "inline-flex items-center gap-1 px-2.5 py-1 rounded font-mono text-[10px] tracking-wider transition-all",
+        active
+          ? "bg-primary/15 text-primary border border-primary/30"
+          : "text-muted-foreground border border-transparent hover:text-foreground hover:border-border"
+      )}
+    >
+      {children}
+      {count !== undefined && (
+        <span className="text-muted-foreground/50 tabular-nums">{count}</span>
+      )}
+    </button>
   );
 }

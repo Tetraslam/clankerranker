@@ -2,7 +2,7 @@
 
 import { Doc } from "../../convex/_generated/dataModel";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { ClankerMeter, eloToLabel, eloToColor } from "./clanker-meter";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 
@@ -12,26 +12,7 @@ interface EntryCardProps {
   onClick?: () => void;
   className?: string;
   showArguments?: boolean;
-}
-
-export function eloToLabel(elo: number): string {
-  if (elo >= 1800) return "MEGA-CLANKER";
-  if (elo >= 1650) return "HIGH CLANKER";
-  if (elo >= 1550) return "CLANKER";
-  if (elo >= 1450) return "MID";
-  if (elo >= 1350) return "LOW CLANKER";
-  if (elo >= 1200) return "ANTI-CLANKER";
-  return "BASED";
-}
-
-export function eloToColor(elo: number): string {
-  if (elo >= 1800) return "text-orange-400";
-  if (elo >= 1650) return "text-orange-300";
-  if (elo >= 1550) return "text-amber-300";
-  if (elo >= 1450) return "text-muted-foreground";
-  if (elo >= 1350) return "text-teal-400";
-  if (elo >= 1200) return "text-cyan-400";
-  return "text-emerald-400";
+  compact?: boolean;
 }
 
 export function EntryCard({
@@ -40,6 +21,7 @@ export function EntryCard({
   onClick,
   className,
   showArguments = false,
+  compact = false,
 }: EntryCardProps) {
   const router = useRouter();
 
@@ -51,59 +33,91 @@ export function EntryCard({
     }
   };
 
+  if (compact) {
+    return (
+      <div
+        className={cn(
+          "group flex items-center gap-3 px-3 py-2 rounded-md hover:bg-muted/50 cursor-pointer transition-colors",
+          className
+        )}
+        onClick={handleClick}
+      >
+        {rank !== undefined && (
+          <span className="font-mono text-xs text-muted-foreground w-5 text-right tabular-nums">
+            {rank}.
+          </span>
+        )}
+        <span className="font-medium text-sm truncate flex-1 group-hover:text-primary transition-colors">
+          {entry.name}
+        </span>
+        <span className="text-[10px] text-muted-foreground uppercase">
+          {entry.category}
+        </span>
+        <span
+          className={cn(
+            "font-mono text-xs font-bold tabular-nums",
+            eloToColor(entry.elo)
+          )}
+        >
+          {entry.elo}
+        </span>
+      </div>
+    );
+  }
+
   return (
     <Card
       className={cn(
-        "cursor-pointer transition-all hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5",
+        "group cursor-pointer transition-all duration-200 click-bounce",
+        "hover:shadow-md hover:border-primary/20",
         className
       )}
       onClick={handleClick}
     >
       <CardContent className="p-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
-              {rank !== undefined && (
-                <span className="text-sm font-mono text-muted-foreground">
-                  #{rank}
-                </span>
-              )}
-              <h3 className="font-semibold truncate">{entry.name}</h3>
-            </div>
-            {entry.description && (
-              <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
-                {entry.description}
-              </p>
-            )}
-            <div className="flex items-center gap-2 mt-2">
-              <Badge variant="secondary" className="text-xs">
-                {entry.category}
-              </Badge>
-              <span className="text-xs text-muted-foreground">
-                {entry.totalVotes} votes
-              </span>
-            </div>
-          </div>
-          <div className="flex flex-col items-end gap-1">
-            <span className="text-lg font-mono font-bold tabular-nums">
-              {entry.elo}
+        <div className="flex items-start gap-3">
+          {rank !== undefined && (
+            <span className="font-mono text-base font-bold text-muted-foreground/50 tabular-nums leading-none pt-0.5 w-6 text-right">
+              {rank}
             </span>
-            <span className={cn("text-xs font-semibold", eloToColor(entry.elo))}>
-              {eloToLabel(entry.elo)}
-            </span>
+          )}
+          <div className="flex-1 min-w-0 space-y-1.5">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <h3 className="font-semibold text-sm leading-tight group-hover:text-primary transition-colors truncate">
+                  {entry.name}
+                </h3>
+                {entry.description && (
+                  <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">
+                    {entry.description}
+                  </p>
+                )}
+              </div>
+              <div className="flex items-center gap-2 shrink-0 text-[10px] text-muted-foreground">
+                <span className="uppercase">{entry.category}</span>
+                <span>·</span>
+                <span className="tabular-nums">{entry.totalVotes}v</span>
+              </div>
+            </div>
+            <ClankerMeter elo={entry.elo} size="sm" />
           </div>
         </div>
         {showArguments && entry.arguments.length > 0 && (
-          <div className="mt-3 pt-3 border-t border-border/50 space-y-1.5">
-            {entry.arguments.slice(-3).map((arg, i) => (
+          <div className="mt-2.5 pt-2.5 border-t border-border/50 ml-9 space-y-1">
+            {entry.arguments.slice(-2).map((arg, i) => (
               <p
                 key={i}
                 className={cn(
-                  "text-xs italic",
-                  arg.isClanker ? "text-orange-300/80" : "text-cyan-300/80"
+                  "text-[11px]",
+                  arg.isClanker
+                    ? "text-orange-700/70"
+                    : "text-teal-700/70"
                 )}
               >
-                &ldquo;{arg.text}&rdquo;
+                <span className="font-mono text-[9px] opacity-60 mr-1">
+                  {arg.isClanker ? "[+]" : "[−]"}
+                </span>
+                {arg.text}
               </p>
             ))}
           </div>
@@ -112,3 +126,5 @@ export function EntryCard({
     </Card>
   );
 }
+
+export { eloToLabel, eloToColor } from "./clanker-meter";
