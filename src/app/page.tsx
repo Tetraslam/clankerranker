@@ -15,7 +15,7 @@ import { useEffect, useState } from "react";
 
 export default function HomePage() {
   const stats = useQuery(api.entries.getStats, {});
-  const topEntries = useQuery(api.entries.getLeaderboard, { limit: 8 });
+  const topEntries = useQuery(api.entries.getTopEntries, { limit: 8 });
   const seed = useMutation(api.seed.seed);
   const [seeded, setSeeded] = useState(false);
 
@@ -31,34 +31,13 @@ export default function HomePage() {
       <main className="flex-1">
         {/* Marquee strip */}
         <div className="border-b border-border bg-muted/30 overflow-hidden py-1.5">
-          <div className="animate-marquee whitespace-nowrap flex gap-8">
-            {Array.from({ length: 2 }).map((_, i) => (
-              <span key={i} className="text-[10px] text-muted-foreground/60 uppercase tracking-widest inline-flex gap-8">
-                <span>LIVE RANKINGS</span>
-                <span>·</span>
-                <span>COMMUNITY DRIVEN</span>
-                <span>·</span>
-                <span>ELO RATED</span>
-                <span>·</span>
-                <span>NO AI DETECTION — JUST VIBES</span>
-                <span>·</span>
-                <span>THE TRIBUNAL IS IN SESSION</span>
-                <span>·</span>
-                <span>SETTLE THE DISCOURSE</span>
-                <span>·</span>
-                <span>LIVE RANKINGS</span>
-                <span>·</span>
-                <span>COMMUNITY DRIVEN</span>
-                <span>·</span>
-                <span>ELO RATED</span>
-                <span>·</span>
-                <span>NO AI DETECTION — JUST VIBES</span>
-                <span>·</span>
-                <span>THE TRIBUNAL IS IN SESSION</span>
-                <span>·</span>
-                <span>SETTLE THE DISCOURSE</span>
-              </span>
-            ))}
+          <div className="flex whitespace-nowrap">
+            <div className="animate-marquee flex shrink-0">
+              <MarqueeContent />
+            </div>
+            <div className="animate-marquee flex shrink-0" aria-hidden>
+              <MarqueeContent />
+            </div>
           </div>
         </div>
 
@@ -97,7 +76,7 @@ export default function HomePage() {
                   "text-sm font-semibold px-6"
                 )}
               >
-                View Index
+                Leaderboard
               </Link>
             </div>
 
@@ -127,14 +106,14 @@ export default function HomePage() {
                 Current Rankings
               </p>
               <h2 className="text-lg font-bold tracking-tight">
-                The Clanker Index
+                Leaderboard
               </h2>
             </div>
             <Link
               href="/leaderboard"
               className="text-xs text-muted-foreground hover:text-primary transition-colors font-medium"
             >
-              Full index →
+              Full leaderboard →
             </Link>
           </div>
 
@@ -170,10 +149,10 @@ export default function HomePage() {
               <ScaleRow name="Ted Talks" elo={1700} note="ideas worth spreading to your network" />
               <ScaleRow name="Oat Milk" elo={1580} note="the milk of the professional class" />
               <ScaleRow name="A Random City Park" elo={1450} note="just existing" />
-              <ScaleRow name="Neovim" elo={1200} note="anti-clanker by nature" />
+              <ScaleRow name="OCaml" elo={1200} note="anti-clanker by nature" />
             </div>
             <p className="text-[10px] text-muted-foreground text-center pt-2">
-              All entries start at 1500. The people decide.
+              All entries start equal. The people decide.
             </p>
           </div>
         </section>
@@ -241,5 +220,24 @@ function Step({ n, title, body }: { n: number; title: string; body: string }) {
       </div>
       <p className="text-xs text-muted-foreground leading-relaxed">{body}</p>
     </div>
+  );
+}
+
+function MarqueeContent() {
+  return (
+    <span className="text-[10px] text-muted-foreground/60 uppercase tracking-widest inline-flex gap-6 px-3">
+      <span>LIVE RANKINGS</span>
+      <span>·</span>
+      <span>COMMUNITY DRIVEN</span>
+      <span>·</span>
+      <span>ELO RATED</span>
+      <span>·</span>
+      <span>NO AI DETECTION — JUST VIBES</span>
+      <span>·</span>
+      <span>THE TRIBUNAL IS IN SESSION</span>
+      <span>·</span>
+      <span>SETTLE THE DISCOURSE</span>
+      <span>·</span>
+    </span>
   );
 }

@@ -1,26 +1,39 @@
 import { query } from "./_generated/server";
+import { paginationOptsValidator } from "convex/server";
 import { v } from "convex/values";
 
-// Get all entries sorted by ELO (most clanker first)
+// Get entries sorted by ELO (most clanker first) — paginated
 export const getLeaderboard = query({
   args: {
     category: v.optional(v.string()),
-    limit: v.optional(v.number()),
+    paginationOpts: paginationOptsValidator,
   },
   handler: async (ctx, args) => {
-    const limit = args.limit ?? 50;
-    let q;
     if (args.category) {
-      q = ctx.db
+      return await ctx.db
         .query("entries")
-        .withIndex("by_category", (q) => q.eq("category", args.category!));
-    } else {
-      q = ctx.db.query("entries").withIndex("by_elo");
+        .withIndex("by_category", (q) => q.eq("category", args.category!))
+        .order("desc")
+        .paginate(args.paginationOpts);
     }
-    const entries = await q.collect();
-    // Sort by ELO descending (highest = most clanker)
-    entries.sort((a, b) => b.elo - a.elo);
-    return entries.slice(0, limit);
+    return await ctx.db
+      .query("entries")
+      .withIndex("by_elo")
+      .order("desc")
+      .paginate(args.paginationOpts);
+  },
+});
+
+// Get top N entries (non-paginated, for homepage preview)
+export const getTopEntries = query({
+  args: { limit: v.optional(v.number()) },
+  handler: async (ctx, args) => {
+    const limit = args.limit ?? 8;
+    return await ctx.db
+      .query("entries")
+      .withIndex("by_elo")
+      .order("desc")
+      .take(limit);
   },
 });
 

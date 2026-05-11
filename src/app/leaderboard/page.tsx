@@ -15,7 +15,7 @@ export default function LeaderboardPage() {
             Clanker Index
           </h1>
           <p className="text-sm text-muted-foreground">
-            Sorted by ELO rating. Higher = more clanker. Every vote shifts the hierarchy in real-time.
+            Ranked by community votes. Every judgment shifts the hierarchy in real-time.
           </p>
         </div>
         <div className="mb-6">

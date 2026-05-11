@@ -50,7 +50,7 @@ export function SubmitForm() {
         sessionId,
       });
       toast.success(`"${name}" has been submitted to the index.`, {
-        description: "Starting ELO: 1500. Its fate is now in the hands of the tribunal.",
+        description: "Its fate is now in the hands of the tribunal.",
       });
       setName("");
       setCategory("");
@@ -144,7 +144,7 @@ export function SubmitForm() {
           </Button>
 
           <p className="text-[10px] text-muted-foreground/50 text-center">
-            All entries start at ELO 1500. The tribunal decides the rest.
+            All entries start equal. The tribunal decides the rest.
           </p>
         </form>
       </CardContent>

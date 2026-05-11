@@ -75,9 +75,6 @@ export function ClankerMeter({
           >
             {label}
           </span>
-          <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
-            {elo}
-          </span>
         </div>
       )}
       <div

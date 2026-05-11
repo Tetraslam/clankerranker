@@ -86,9 +86,6 @@ function EntryContent() {
                 )}
               </div>
               <div className="text-right space-y-0.5">
-                <span className="text-3xl font-mono font-bold tabular-nums">
-                  {entry.elo}
-                </span>
                 <p className="font-mono text-[10px] text-muted-foreground/60 tabular-nums">
                   {entry.totalVotes} vote{entry.totalVotes !== 1 ? "s" : ""}
                 </p>

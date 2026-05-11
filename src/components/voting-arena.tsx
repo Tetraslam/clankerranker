@@ -28,18 +28,15 @@ export function VotingArena({ category }: { category?: string }) {
       setVoting(true);
       setChosenSide(side);
       try {
-        const result = await vote({
+        await vote({
           moreClanker: moreClanker._id,
           lessClanker: lessClanker._id,
           sessionId,
         });
         setLastResult(
-          `${moreClanker.name} ↑${result.newWinnerElo} · ${lessClanker.name} ↓${result.newLoserElo}`
+          `${moreClanker.name} ↑ · ${lessClanker.name} ↓`
         );
         setTotalVoted((v) => v + 1);
-        toast(`${moreClanker.name} is more clanker`, {
-          description: `ELO: ${result.newWinnerElo} (+${result.newWinnerElo - moreClanker.elo})`,
-        });
       } catch {
         toast.error("Vote failed");
       } finally {

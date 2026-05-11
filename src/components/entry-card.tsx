@@ -55,11 +55,11 @@ export function EntryCard({
         </span>
         <span
           className={cn(
-            "font-mono text-xs font-bold tabular-nums",
+            "font-mono text-xs font-bold",
             eloToColor(entry.elo)
           )}
         >
-          {entry.elo}
+          {eloToLabel(entry.elo)}
         </span>
       </div>
     );
